@@ -33,14 +33,16 @@ async def get_dashboard():
     index_path = os.path.join(script_dir, "static", "index.html")
 
     if os.path.exists(index_path):
-        with open(index_path, "r") as f:
+        # encoding='utf-8' is required: the page contains non-ASCII characters and
+        # Windows' default text encoding (cp1252) raises UnicodeDecodeError -> HTTP 500.
+        with open(index_path, "r", encoding="utf-8") as f:
             return f.read()
 
     # Fallback: check legacy paths
     paths = ["python_tracker/static/index.html", "static/index.html"]
     for p in paths:
         if os.path.exists(p):
-            with open(p, "r") as f:
+            with open(p, "r", encoding="utf-8") as f:
                 return f.read()
     return "Error: index.html not found. CWD: " + os.getcwd()
 

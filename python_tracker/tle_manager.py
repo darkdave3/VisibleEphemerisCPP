@@ -196,7 +196,9 @@ class TLEManager:
 
     def _save_tle_to_cache(self, group, data):
         cache_file = os.path.join(self.cache_dir, f"{group}.txt")
-        with open(cache_file, 'w') as f:
+        # newline='' prevents Windows from translating the existing CRLF into
+        # CRCRLF, which would corrupt the cache for the next read.
+        with open(cache_file, 'w', newline='') as f:
             f.write(data)
 
     def _download_tle(self, group):
@@ -213,7 +215,10 @@ class TLEManager:
 
     def _parse_tle(self, tle_data):
         tles = []
-        lines = tle_data.strip().splitlines()
+        # Drop blank lines before grouping. Celestrak sends CRLF; on Windows a
+        # round-trip through text-mode file I/O can leave stray CRs that
+        # splitlines() turns into empty lines, breaking the fixed 3-line grouping.
+        lines = [ln.strip() for ln in tle_data.splitlines() if ln.strip()]
         # Ensure we have groups of 3 lines
         for i in range(0, len(lines), 3):
             if i+2 < len(lines):
